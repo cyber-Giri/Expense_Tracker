@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Expense Tracker</title>
+<meta name="claude:search" content="A personal expense tracker for the phone. Add expenses with category, date, note and payment method, then view monthly totals, charts, budgets, savings goals, recurring bills and split-with-friends balances. Works like a money diary or budget app, supports dark mode, a PIN lock and CSV export.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Expenses">
+<style>
+:root{--bg:#f2f2f7;--cd:#fff;--tx:#111;--mu:#6b7280;--ac:#16a34a;--bd:#e5e7eb;--rd:#dc2626;--wn:#f59e0b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--cd:#1c1c1e;--tx:#f5f5f7;--mu:#9ca3af;--bd:#2c2c2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#000;--cd:#1c1c1e;--tx:#f5f5f7;--mu:#9ca3af;--bd:#2c2c2e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
+body{padding:12px 14px 100px;max-width:560px;margin:auto}
+h2,h3{margin:.3em 0}
+.card{background:var(--cd);border-radius:16px;padding:14px;margin:10px 0}
+.hero h1{margin:.1em 0;font-size:34px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid3 .card{margin:10px 0 0;padding:10px}
+.st small{display:block}.st b{font-size:14px}
+.mn{display:flex;justify-content:space-between;align-items:center}
+.mn button{background:var(--cd);color:var(--tx);border:0;border-radius:10px;width:44px;height:36px;font-size:20px}
+small,.mut{color:var(--mu)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
+.mid{flex:1;min-width:0}.mid b,.mid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dh{margin-top:10px;font-size:13px;color:var(--mu);font-weight:600}
+.pb{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.pb div{height:100%;background:var(--ac)}.pb .warn{background:var(--wn)}.pb .over{background:var(--rd)}
+.fx{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mt{margin:12px 0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--bd);padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mu);font-size:11px}
+nav button.on{color:var(--ac)}nav button span{display:block;font-size:20px}
+.fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--ac);color:#fff;font-size:30px;border:0;box-shadow:0 4px 14px #0004;z-index:11}
+input,select,textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)}
+input[type=color]{height:44px;padding:2px}
+.fl{display:block;margin:8px 0;font-size:13px;color:var(--mu)}.fl input,.fl select,.fl textarea{margin-top:4px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{background:var(--ac);color:#fff;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:600;width:100%;margin-top:8px}
+.btn.s{background:var(--bd);color:var(--tx)}.btn.d{background:var(--rd)}
+.sm{background:var(--bd);color:var(--tx);border:0;border-radius:8px;padding:6px 10px;font:inherit;font-size:13px}
+summary{font-weight:600;cursor:pointer}details>*:not(summary){margin-top:10px}
+.sh{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;z-index:20}.sh.on{display:flex}
+.sc{background:var(--cd);width:100%;max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;box-sizing:border-box}
+#ts{position:fixed;left:14px;right:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));background:#222;color:#fff;border-radius:12px;padding:12px;display:none;justify-content:space-between;z-index:40}
+#ts button{background:none;border:0;color:#7dd3fc;font:inherit}
+.lk{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;z-index:50}.lk.on{display:grid}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button class="fab" data-act="add" aria-label="Add expense">+</button>
+<nav>
+<button data-act="tab" data-tab="home"><span>🏠</span>Home</button>
+<button data-act="tab" data-tab="hist"><span>🧾</span>History</button>
+<button data-act="tab" data-tab="stats"><span>📊</span>Stats</button>
+<button data-act="tab" data-tab="more"><span>⚙️</span>More</button>
+</nav>
+<div id="sh" class="sh"><div id="sc" class="sc"></div></div>
+<div id="ts"><span id="tm"></span><button data-act="undo" id="tu">Undo</button></div>
+<div id="lk" class="lk"><div><h2>🔒 Enter PIN</h2><input id="lkp" type="password" inputmode="numeric" maxlength="4" style="width:140px;text-align:center"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt = n => '₹' + (+n || 0).toLocaleString('en-IN', {maximumFractionDigits: 2}); // Indian digit grouping
+const uid = () => Math.random().toString(36).slice(2, 9);
+const td = () => new Date().toLocaleDateString('en-CA');            // today as YYYY-MM-DD
+const mk = d => d.slice(0, 7);                                      // YYYY-MM key
+const shm = (m, k) => { const [y, o] = m.split('-').map(Number), d = new Date(y, o - 1 + k, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const mlabel = m => new Date(m + '-01T00:00').toLocaleDateString('en-IN', {month: 'long', year: 'numeric'});
+const sum = a => a.reduce((s, t) => s + t.a, 0);
+const F = (l, i) => `<label class="fl">${l}${i}</label>`;
+
+// ---------- data ----------
+const KEY = 'expense_tracker_v1';
+const def = {
+  tx: [], bud: {all: 0, cat: {}}, rec: [], goals: [], pin: '', theme: '',
+  cats: [['Food','🍔','#f97316'],['Travel','🚌','#3b82f6'],['Rent','🏠','#8b5cf6'],['Shopping','🛍️','#ec4899'],['Bills','💡','#eab308'],['Education','📚','#14b8a6'],['Entertainment','🎬','#ef4444'],['Other','📦','#64748b']].map(([n,i,c]) => ({n,i,c}))
+};
+let S, V = {tab: 'home', m: mk(td()), f: {q:'',c:'',a:'',b:'',min:'',max:''}, open: {}};
+function load() { try { S = Object.assign({}, def, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = Object.assign({}, def); } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const cat = n => S.cats.find(c => c.n === n) || {n, i: '📦', c: '#64748b'};
+const monthTx = m => S.tx.filter(t => mk(t.d) === m);
+const byCat = L => { const o = {}; L.forEach(t => o[t.c] = (o[t.c] || 0) + t.a); return o; };
+
+// ---------- recurring expenses: add this month's entry once its day has passed ----------
+function runRec() {
+  const m = mk(td()); let ch = 0;
+  S.rec.forEach(r => {
+    if (r.last !== m && new Date().getDate() >= r.day) {
+      S.tx.push({id: uid(), a: r.a, c: r.c, d: m + '-' + String(r.day).padStart(2, '0'), note: r.note || 'Recurring', p: r.p});
+      r.last = m; ch = 1;
+    }
+  });
+  if (ch) save();
+}
+
+// ---------- ui pieces ----------
+const bar = (v, max, label, good) => { const r = max ? v / max : 0; return `<div class="pb"><div class="${good ? '' : r >= 1 ? 'over' : r >= .8 ? 'warn' : ''}" style="width:${Math.min(100, r * 100)}%"></div></div><small>${label}</small>`; };
+const bl = (v, b) => `Limit ${fmt(b)} · ${Math.round(v / b * 100)}% used`;
+const mnav = () => `<div class="mn"><button data-act="pm">‹</button><b>${mlabel(V.m)}</b><button data-act="nm">›</button></div>`;
+const row = t => { const c = cat(t.c); return `<div class="row" data-act="edit" data-id="${t.id}"><span class="ic" style="background:${c.c}33">${c.i}</span><div class="mid"><b>${esc(t.note || t.c)}</b><small>${esc(t.c)} · ${t.p}${t.sp ? ' · split with ' + esc(t.sp.w) : ''}</small></div><b>${fmt(t.a)}</b></div>`; };
+function sheet(h) { $('#sc').innerHTML = h; $('#sh').classList.add('on'); }
+function closeSh() { $('#sh').classList.remove('on'); }
+let tt; function toast(m, u) { $('#tm').textContent = m; $('#tu').style.display = u ? '' : 'none'; V.undo = u; $('#ts').style.display = 'flex'; clearTimeout(tt); tt = setTimeout(() => $('#ts').style.display = 'none', 4000); }
+let CH = [];
+function chart(id, cfg) {
+  const el = $('#' + id); if (!el) return;
+  if (typeof Chart === 'undefined') { el.outerHTML = '<p class="mut">Charts need an internet connection the first time.</p>'; return; }
+  Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--mu').trim() || '#888';
+  CH.push(new Chart(el, cfg));
+}
+// generic small form: fields [{l,t,v}] where t is an input type, 'area' or an array of options
+function ask(title, fs, cb, ok = 'Save') {
+  V.ask = {fs, cb};
+  sheet(`<h3>${title}</h3>` + fs.map((f, i) => F(f.l, Array.isArray(f.t)
+    ? `<select id="q${i}">${f.t.map(o => `<option ${o === f.v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+    : f.t === 'area' ? `<textarea id="q${i}" rows="6"></textarea>`
+    : `<input id="q${i}" type="${f.t}" ${f.t === 'number' ? 'inputmode="decimal"' : ''} value="${esc(f.v ?? '')}">`)).join('')
+    + `<button class="btn" data-act="askok">${ok}</button><button class="btn s" data-act="close">Cancel</button>`);
+}
+function showData(title, text) {
+  sheet(`<h3>${title}</h3><textarea id="dx" rows="10" readonly>${esc(text)}</textarea><button class="btn" data-act="copy">Copy</button>${navigator.share ? '<button class="btn s" data-act="share">Share / Save to Files</button>' : ''}<button class="btn s" data-act="close">Close</button>`);
+}
+
+// ---------- expense form ----------
+function form(id) {
+  const t = S.tx.find(x => x.id === id) || {a: '', c: S.cats[0] && S.cats[0].n, d: td(), note: '', p: 'UPI'};
+  V.eid = id || null;
+  sheet(`<h3>${id ? 'Edit' : 'Add'} expense</h3>
+  ${F('Amount (₹)', `<input id="a" type="number" inputmode="decimal" step="0.01" value="${t.a}" placeholder="0">`)}
+  ${F('Category', '<select id="c">' + S.cats.map(c => `<option value="${esc(c.n)}" ${c.n === t.c ? 'selected' : ''}>${c.i} ${esc(c.n)}</option>`).join('') + '</select>')}
+  <div class="g2">${F('Date', `<input id="d" type="date" value="${t.d}">`)}${F('Paid by', '<select id="p">' + ['Cash', 'UPI', 'Card'].map(o => `<option ${o === t.p ? 'selected' : ''}>${o}</option>`).join('') + '</select>')}</div>
+  ${F('Note', `<input id="n" value="${esc(t.note)}" placeholder="e.g. Lunch">`)}
+  <div class="g2">${F('Split with', `<input id="sw" value="${esc(t.sp ? t.sp.w : '')}" placeholder="Friend’s name">`)}${F('Their share (₹)', `<input id="ss" type="number" inputmode="decimal" value="${t.sp ? t.sp.s : ''}" placeholder="blank = half">`)}</div>
+  <button class="btn" data-act="save">Save</button>${id ? `<button class="btn d" data-act="del" data-id="${id}">Delete</button>` : ''}<button class="btn s" data-act="close">Cancel</button>`);
+}
+function delTx(id) {
+  const i = S.tx.findIndex(x => x.id === id); if (i < 0) return;
+  const [t] = S.tx.splice(i, 1); save(); closeSh(); render();
+  toast('Expense deleted', () => { S.tx.push(t); save(); render(); });
+}
+
+// ---------- views ----------
+function home() {
+  const L = monthTx(V.m), T = sum(L), bc = byCat(L), top = Object.entries(bc).sort((a, b) => b[1] - a[1])[0];
+  const [y, o] = V.m.split('-').map(Number), days = V.m === mk(td()) ? new Date().getDate() : new Date(y, o, 0).getDate();
+  $('#app').innerHTML = `${mnav()}<div class="card hero"><small>Spent this month</small><h1>${fmt(T)}</h1>${S.bud.all ? bar(T, S.bud.all, bl(T, S.bud.all)) : '<small>Set a monthly budget in More</small>'}</div>
+  <div class="grid3"><div class="card st"><small>Top category</small><b>${top ? cat(top[0]).i + ' ' + esc(top[0]) : '—'}</b></div><div class="card st"><small>Avg per day</small><b>${fmt(T / days)}</b></div><div class="card st"><small>Entries</small><b>${L.length}</b></div></div>
+  <div class="card"><h3>By category</h3>${T ? '<canvas id="c1" height="220"></canvas>' : '<p class="mut">No expenses yet. Tap + to add one.</p>'}</div>
+  <div class="card"><h3>Recent</h3>${L.slice().sort((a, b) => b.d.localeCompare(a.d)).slice(0, 5).map(row).join('') || '<p class="mut">Nothing this month.</p>'}</div>`;
+  if (T) chart('c1', {type: 'doughnut', data: {labels: Object.keys(bc), datasets: [{data: Object.values(bc), backgroundColor: Object.keys(bc).map(k => cat(k).c), borderWidth: 0}]}, options: {plugins: {legend: {position: 'bottom'}}}});
+}
+function hist() {
+  const f = V.f;
+  $('#app').innerHTML = `<h2>History</h2><div class="card"><input id="fq" placeholder="Search notes or category…" value="${esc(f.q)}">
+  <div class="g2">${F('Category', `<select id="fc"><option value="">All</option>${S.cats.map(c => `<option value="${esc(c.n)}" ${f.c === c.n ? 'selected' : ''}>${esc(c.n)}</option>`).join('')}</select>`)}${F('Min ₹', `<input id="fmin" type="number" inputmode="decimal" value="${f.min}">`)}</div>
+  <div class="g2">${F('From', `<input id="fa" type="date" value="${f.a}">`)}${F('To', `<input id="fb" type="date" value="${f.b}">`)}</div>${F('Max ₹', `<input id="fmax" type="number" inputmode="decimal" value="${f.max}">`)}<small id="hs"></small></div>
+  <div class="card" id="hl"></div><small class="mut">Tip: swipe a row left to delete it.</small>`;
+  hlist();
+}
+function hlist() {
+  const f = V.f;
+  const L = S.tx.filter(t => (!f.q || (t.note + ' ' + t.c).toLowerCase().includes(f.q.toLowerCase())) && (!f.c || t.c === f.c) && (!f.a || t.d >= f.a) && (!f.b || t.d <= f.b) && (!f.min || t.a >= +f.min) && (!f.max || t.a <= +f.max)).sort((x, y) => y.d.localeCompare(x.d));
+  let h = '', last = '';
+  L.forEach(t => { if (t.d !== last) { last = t.d; h += `<div class="dh">${new Date(t.d + 'T00:00').toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'})}</div>`; } h += row(t); });
+  $('#hs').textContent = L.length + ' entries · ' + fmt(sum(L));
+  $('#hl').innerHTML = h || '<p class="mut">No matching expenses.</p>';
+}
+function stats() {
+  const L = monthTx(V.m), T = sum(L), P = sum(monthTx(shm(V.m, -1))), bc = byCat(L), [y, o] = V.m.split('-').map(Number), n = new Date(y, o, 0).getDate(), dd = Array(n).fill(0);
+  L.forEach(t => dd[+t.d.slice(8) - 1] += t.a);
+  const ent = Object.entries(bc).sort((a, b) => b[1] - a[1]);
+  $('#app').innerHTML = `${mnav()}<div class="card"><h3>Daily spending</h3><canvas id="c2" height="200"></canvas><small>${P ? `${T >= P ? '▲' : '▼'} ${Math.abs(Math.round((T - P) / P * 100))}% vs last month (${fmt(P)})` : 'No data for last month'}</small></div>
+  <div class="card"><h3>Category breakdown</h3>${ent.map(([k, v]) => { const c = cat(k), b = S.bud.cat[k]; return `<div class="mt"><div class="fx"><span>${c.i} ${esc(k)}</span><b>${fmt(v)}</b></div>${b ? bar(v, b, bl(v, b)) : bar(v, T, Math.round(v / T * 100) + '% of total', 1)}</div>`; }).join('') || '<p class="mut">No data this month.</p>'}</div>`;
+  if (T) chart('c2', {type: 'bar', data: {labels: dd.map((_, i) => i + 1), datasets: [{data: dd, backgroundColor: '#16a34a'}]}, options: {plugins: {legend: {display: false}}, scales: {y: {beginAtZero: true}}}});
+}
+function more() {
+  const owe = {}; S.tx.forEach(t => { if (t.sp && !t.sp.ok) owe[t.sp.w] = (owe[t.sp.w] || 0) + t.sp.s; });
+  const D = (k, title, body) => `<details class="card" data-k="${k}" ${V.open[k] ? 'open' : ''}><summary>${title}</summary>${body}</details>`;
+  $('#app').innerHTML = `<h2>More</h2>
+  ${D('b', '🎯 Budgets', F('Overall monthly budget (₹)', `<input type="number" inputmode="decimal" data-bud="*" value="${S.bud.all || ''}">`) + S.cats.map(c => F(c.i + ' ' + esc(c.n) + ' limit', `<input type="number" inputmode="decimal" data-bud="${esc(c.n)}" value="${S.bud.cat[c.n] || ''}">`)).join('') + '<small>Leave blank for no limit.</small>')}
+  ${D('g', '🏁 Savings goals', S.goals.map(g => `<div class="mt"><div class="fx"><b>${esc(g.n)}</b><span>${fmt(g.s)} / ${fmt(g.t)}</span></div>${bar(g.s, g.t, Math.round(g.s / g.t * 100) + '% saved', 1)}<div class="fx"><button class="sm" data-act="gadd" data-id="${g.id}">+ Add savings</button><button class="sm" data-act="gdel" data-id="${g.id}">Remove</button></div></div>`).join('') + '<button class="btn" data-act="goal">New goal</button>')}
+  ${D('r', '🔁 Recurring expenses', S.rec.map(r => `<div class="fx"><span>${cat(r.c).i} ${esc(r.note || r.c)} · ${fmt(r.a)} · day ${r.day}</span><button class="sm" data-act="rdel" data-id="${r.id}">Remove</button></div>`).join('') + '<button class="btn" data-act="rec">Add recurring expense</button>')}
+  ${D('s', '🤝 Split expenses', Object.keys(owe).map(w => `<div class="fx"><span><b>${esc(w)}</b> owes you ${fmt(owe[w])}</span><button class="sm" data-act="settle" data-w="${esc(w)}">Settle</button></div>`).join('') || '<p class="mut">Nothing pending. Use “Split with” when adding an expense.</p>')}
+  ${D('c', '🏷️ Categories', S.cats.map(c => `<div class="fx"><span>${c.i} ${esc(c.n)}</span><button class="sm" data-act="cdel" data-n="${esc(c.n)}">Remove</button></div>`).join('') + '<button class="btn" data-act="cadd">Add category</button>')}
+  ${D('t', '⚙️ Settings & data', `<button class="btn s" data-act="theme">Theme: ${S.theme || 'auto'}</button><button class="btn s" data-act="pin">${S.pin ? 'Remove PIN lock' : 'Set PIN lock'}</button><button class="btn s" data-act="csv">Export CSV</button><button class="btn s" data-act="backup">Backup data (JSON)</button><button class="btn s" data-act="restore">Restore backup</button><button class="btn d" data-act="reset">Erase all data</button><small>Data lives only on this device and browser. Back up regularly. The PIN only hides the screen; it is not strong security.</small>`)}`;
+}
+function render() {
+  CH.forEach(c => c.destroy()); CH = [];
+  ({home, hist, stats, more})[V.tab]();
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === V.tab));
+}
+function applyTheme() { const r = document.documentElement; r.removeAttribute('data-theme'); if (S.theme) r.setAttribute('data-theme', S.theme); }
+
+// ---------- actions ----------
+const A = {
+  tab(el) { V.tab = el.dataset.tab; render(); scrollTo(0, 0); },
+  pm() { V.m = shm(V.m, -1); render(); }, nm() { V.m = shm(V.m, 1); render(); },
+  add() { form(); }, edit(el) { if (Date.now() - (V.sw || 0) > 400) form(el.dataset.id); },
+  close() { closeSh(); },
+  save() {
+    const a = parseFloat($('#a').value); if (!(a > 0)) return toast('Enter a valid amount');
+    const w = $('#sw').value.trim(), ss = parseFloat($('#ss').value);
+    const o = {id: V.eid || uid(), a, c: $('#c').value, d: $('#d').value || td(), note: $('#n').value.trim(), p: $('#p').value};
+    if (w) o.sp = {w, s: ss > 0 ? ss : +(a / 2).toFixed(2), ok: false};
+    if (V.eid) { const i = S.tx.findIndex(x => x.id === V.eid); if (o.sp && S.tx[i].sp) o.sp.ok = S.tx[i].sp.ok; S.tx[i] = o; } else S.tx.push(o);
+    save(); closeSh(); render();
+  },
+  del(el) { delTx(el.dataset.id); },
+  undo() { if (V.undo) V.undo(); $('#ts').style.display = 'none'; },
+  askok() { const v = V.ask.fs.map((_, i) => $('#q' + i).value.trim()); if (V.ask.cb(v) !== false) closeSh(); },
+  goal() { ask('New savings goal', [{l: 'Goal name', t: 'text'}, {l: 'Target (₹)', t: 'number'}], v => { if (!v[0] || !(+v[1] > 0)) return false; S.goals.push({id: uid(), n: v[0], t: +v[1], s: 0}); save(); render(); }); },
+  gadd(el) { const g = S.goals.find(x => x.id === el.dataset.id); ask('Add to ' + esc(g.n), [{l: 'Amount (₹)', t: 'number'}], v => { if (!(+v[0] > 0)) return false; g.s += +v[0]; save(); render(); }); },
+  gdel(el) { S.goals = S.goals.filter(x => x.id !== el.dataset.id); save(); render(); },
+  rec() {
+    ask('Recurring expense', [{l: 'Amount (₹)', t: 'number'}, {l: 'Category', t: S.cats.map(c => c.n)}, {l: 'Note', t: 'text'}, {l: 'Paid by', t: ['UPI', 'Cash', 'Card']}, {l: 'Day of month (1–28)', t: 'number', v: 1}],
+      v => { if (!(+v[0] > 0)) return false; S.rec.push({id: uid(), a: +v[0], c: v[1], note: v[2], p: v[3], day: Math.min(28, Math.max(1, parseInt(v[4]) || 1)), last: ''}); runRec(); save(); render(); });
+  },
+  rdel(el) { S.rec = S.rec.filter(x => x.id !== el.dataset.id); save(); render(); },
+  settle(el) { S.tx.forEach(t => { if (t.sp && t.sp.w === el.dataset.w) t.sp.ok = true; }); save(); render(); },
+  cadd() { ask('New category', [{l: 'Name', t: 'text'}, {l: 'Emoji', t: 'text', v: '🏷️'}, {l: 'Colour', t: 'color', v: '#16a34a'}], v => { if (!v[0] || S.cats.some(c => c.n === v[0])) return false; S.cats.push({n: v[0], i: v[1] || '🏷️', c: v[2]}); save(); render(); }); },
+  cdel(el) { if (S.cats.length < 2) return toast('Keep at least one category'); S.cats = S.cats.filter(c => c.n !== el.dataset.n); save(); render(); },
+  theme() { S.theme = {'': 'light', light: 'dark', dark: ''}[S.theme]; save(); applyTheme(); render(); },
+  pin() { if (S.pin) { S.pin = ''; save(); render(); } else ask('Set 4-digit PIN', [{l: 'PIN', t: 'number'}], v => { if (!/^\d{4}$/.test(v[0])) return false; S.pin = v[0]; save(); render(); }); },
+  csv() { const q = s => '"' + String(s).replace(/"/g, '""') + '"'; showData('CSV export', ['Date,Category,Amount,Paid by,Note,Split with,Their share'].concat(S.tx.slice().sort((a, b) => a.d.localeCompare(b.d)).map(t => [t.d, q(t.c), t.a, t.p, q(t.note), q(t.sp ? t.sp.w : ''), t.sp ? t.sp.s : ''].join(','))).join('\n')); },
+  backup() { showData('Backup (copy and keep safe)', JSON.stringify(S)); },
+  restore() { ask('Restore backup', [{l: 'Paste backup text', t: 'area'}], v => { try { const o = JSON.parse(v[0]); if (!Array.isArray(o.tx)) throw 0; S = Object.assign({}, def, o); save(); applyTheme(); render(); toast('Backup restored'); } catch (e) { toast('That is not a valid backup'); return false; } }, 'Restore'); },
+  reset() { ask('Erase everything?', [], () => { S = JSON.parse(JSON.stringify(def)); save(); applyTheme(); render(); }, 'Yes, erase all'); },
+  copy() { const t = $('#dx'); t.select(); (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(() => toast('Copied'), () => { try { document.execCommand('copy'); toast('Copied'); } catch (e) { toast('Select the text and copy it manually'); } }); },
+  share() { navigator.share({title: 'Expense data', text: $('#dx').value}).catch(() => {}); }
+};
+document.addEventListener('click', e => { if (e.target.id === 'sh') return closeSh(); const el = e.target.closest('[data-act]'); if (el && A[el.dataset.act]) A[el.dataset.act](el); });
+const FM = {fq: 'q', fc: 'c', fa: 'a', fb: 'b', fmin: 'min', fmax: 'max'};
+document.addEventListener('input', e => {
+  const k = FM[e.target.id]; if (k) { V.f[k] = e.target.value; hlist(); }
+  if (e.target.id === 'lkp' && e.target.value === S.pin) { e.target.value = ''; $('#lk').classList.remove('on'); }
+});
+document.addEventListener('change', e => { const b = e.target.dataset.bud; if (b === undefined) return; const v = parseFloat(e.target.value) || 0; if (b === '*') S.bud.all = v; else S.bud.cat[b] = v; save(); });
+document.addEventListener('toggle', e => { if (e.target.dataset && e.target.dataset.k) V.open[e.target.dataset.k] = e.target.open; }, true);
+// swipe left on a row to delete (with undo)
+let sx, sy;
+document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+document.addEventListener('touchend', e => {
+  const r = e.target.closest('.row'); if (!r || $('#sh').classList.contains('on')) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (dx < -90 && Math.abs(dy) < 30) { V.sw = Date.now(); delTx(r.dataset.id); }
+}, {passive: true});
+function lock() { if (S.pin) $('#lk').classList.add('on'); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) lock(); });
+
+// ---------- start ----------
+load(); applyTheme(); runRec(); render(); lock();
+try { // home-screen icon for iPhone
+  const c = document.createElement('canvas'); c.width = c.height = 180; const x = c.getContext('2d');
+  x.fillStyle = '#16a34a'; x.fillRect(0, 0, 180, 180); x.fillStyle = '#fff'; x.font = 'bold 110px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('₹', 90, 95);
+  const l = document.createElement('link'); l.rel = 'apple-touch-icon'; l.href = c.toDataURL(); document.head.appendChild(l);
+} catch (e) {}
+</script>
+</body>
+</html>
